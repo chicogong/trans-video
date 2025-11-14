@@ -1,0 +1,31 @@
+{
+  "name": "trans-video",
+  "version": "1.0.0",
+  "description": "视频翻译配音服务 - 支持视频上传、ASR识别、机器翻译、TTS配音、音视频合成、字幕生成",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "keywords": [
+    "video",
+    "translation",
+    "dubbing",
+    "asr",
+    "tts",
+    "subtitle"
+  ],
+  "author": "chico",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "axios": "^1.6.0",
+    "ffmpeg-static": "^5.2.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
