@@ -29,6 +29,11 @@ const SYSTEM_PROMPT_BATCH =
  * @returns {Promise<Array<{id, start, end, src_text, tgt_text}>>} - 带翻译结果的片段数组
  */
 async function translateSegments(segments, sourceLang, targetLang) {
+  // Mock 模式：跳过大模型调用，返回本地模拟的翻译结果
+  if (config.mockServices) {
+    return require('./mock').mockTranslateSegments(segments, sourceLang, targetLang);
+  }
+
   console.log(`[MT] Translating ${segments.length} segments (${sourceLang} -> ${targetLang})`);
 
   // 1. 归一化为统一结构，并标记每段的源文本是否为空

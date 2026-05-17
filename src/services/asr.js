@@ -16,6 +16,11 @@ const config = require('../config');
  * @throws {Error} - 缺少凭证、音频过大或 API 调用失败时抛出
  */
 async function transcribe(audioPath, sourceLang) {
+  // Mock 模式：跳过腾讯云调用，返回本地模拟的识别结果
+  if (config.mockServices) {
+    return require('./mock').mockTranscribe(audioPath, sourceLang);
+  }
+
   const secretId = config.tencent.secretId;
   const secretKey = config.tencent.secretKey;
 

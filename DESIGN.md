@@ -202,6 +202,10 @@ ttsSegments(mtSegments, targetLang, voiceId, workDir)
 
 `mapWithConcurrency(items, limit, asyncFn)` — 限并发的 map：最多 `limit` 个任务同时执行，结果按输入顺序返回，首个错误即拒绝。
 
+### 3.11 Mock 服务 (services/mock.js)
+
+当 `config.mockServices` 为 true（环境变量 `MOCK_SERVICES=1`）时，asr / mt / tts 改用本模块的本地实现，跳过对腾讯云、大模型、Minimax 的真实调用；ffmpeg 处理仍真实执行，因此流水线仍产出真实的视频 / 音频 / 字幕文件。便于离线开发、演示与端到端测试。
+
 ## 四、数据流转
 
 ### 4.1 任务生命周期
@@ -230,7 +234,7 @@ jobs/<jobId>/
 
 ## 五、测试
 
-使用 Node.js 内置测试运行器（`npm test`），共 52 个用例，全部离线运行：
+使用 Node.js 内置测试运行器（`npm test`），共 53 个用例，全部离线运行：
 
 | 测试文件 | 覆盖内容 |
 | --- | --- |
@@ -242,6 +246,7 @@ jobs/<jobId>/
 | `jobStore` | 任务生命周期与 JSON 持久化 |
 | `pipeline` | 7 步进度上报（mock 各服务） |
 | `api` | HTTP 接口行为（mock 流水线） |
+| `mock` | Mock 模式下真实 ffmpeg + 模拟服务的端到端流水线 |
 
 ## 六、扩展方向
 

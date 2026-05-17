@@ -18,6 +18,13 @@ module.exports = {
     env: process.env.NODE_ENV || 'development',
   },
 
+  // ==================== Mock 模式 ====================
+  // 启用后 asr / mt / tts 跳过对腾讯云、大模型、Minimax 的真实网络调用，
+  // 改用 services/mock.js 的本地实现；ffmpeg 处理仍真实执行，
+  // 因此流水线仍会产出真实的视频/音频/字幕文件。便于离线开发、演示与端到端测试。
+  // 通过环境变量启用：MOCK_SERVICES=1
+  mockServices: process.env.MOCK_SERVICES === '1' || process.env.MOCK_SERVICES === 'true',
+
   // ==================== 文件上传配置 ====================
   upload: {
     maxFileSize: 500 * 1024 * 1024, // 500MB

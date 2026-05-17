@@ -237,6 +237,16 @@ Minimax 语音合成，**并行合成**多个片段（并发数 `config.minimax.
 | `tencent.asr.maxInlineAudioMB` | 内联上传音频大小上限 | 100 |
 | `upload.maxFileSize` | 上传视频大小上限 | 500MB |
 
+## Mock 模式（离线运行 / 演示）
+
+设置环境变量 `MOCK_SERVICES=1` 启动服务，即可在**没有任何真实 API 密钥**的情况下跑通完整流水线：
+
+```bash
+MOCK_SERVICES=1 npm start
+```
+
+此模式下 ASR / 翻译 / TTS 改用本地模拟实现（不调用腾讯云、大模型、Minimax），而 ffmpeg 的提音频、合成音轨、混流仍真实执行 —— 因此仍会产出真实的视频、音频与字幕文件。适合离线开发、演示与端到端测试。
+
 ## 测试
 
 项目使用 Node.js 内置测试运行器（无需额外依赖）：
@@ -245,7 +255,7 @@ Minimax 语音合成，**并行合成**多个片段（并发数 `config.minimax.
 npm test
 ```
 
-覆盖 SRT 生成、腾讯云签名、批量翻译与回退、并发控制、ffmpeg 音视频处理（真实 ffmpeg）、任务存储、流水线进度、HTTP API 等共 52 个用例。
+覆盖 SRT 生成、腾讯云签名、批量翻译与回退、并发控制、ffmpeg 音视频处理（真实 ffmpeg）、任务存储、流水线进度、HTTP API、Mock 模式端到端流水线等共 53 个用例。
 
 代码检查与格式化：
 

@@ -190,6 +190,11 @@ async function callTtsApi(text, lang, voiceId, outputPath) {
  * @returns {Promise<{segments: Array<{id, start, end, tgt_text, audio_path, tts_duration}>, totalDurationSec: number}>}
  */
 async function ttsSegments(mtSegments, targetLang, voiceId, workDir) {
+  // Mock 模式：跳过 Minimax 调用，用静音音频代替合成结果
+  if (config.mockServices) {
+    return require('./mock').mockTtsSegments(mtSegments, targetLang, voiceId, workDir);
+  }
+
   const segments = mtSegments || [];
   const concurrency = config.minimax.concurrency;
 
