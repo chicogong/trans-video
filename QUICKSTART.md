@@ -2,7 +2,7 @@
 
 ## 📋 前置要求
 
-- Node.js >= 14.0.0
+- Node.js >= 18.0.0
 - npm 或 yarn
 - 腾讯云账号（用于 ASR 服务）
 - 大模型 API Key（OpenAI/通义千问/智谱AI/DeepSeek 等）
@@ -58,15 +58,25 @@ npm start
 
 服务将在 `http://localhost:3000` 启动。
 
-### 步骤 5：测试接口
+### 步骤 5：打开 Web 界面
 
-准备一个测试视频文件，然后：
+浏览器访问 `http://localhost:3000/`，拖入视频、选择语言与音色，点击「开始翻译配音」。
+页面会实时展示处理进度，完成后可在线预览并下载结果。
+
+或使用 API（异步任务：上传后返回 `job_id`，再轮询状态）：
 
 ```bash
+# 1. 创建任务，返回 job_id
 curl -X POST http://localhost:3000/api/translate-video \
   -F "file=@test.mp4" \
   -F "source_lang=zh" \
   -F "target_lang=en"
+
+# 2. 轮询任务状态
+curl http://localhost:3000/api/jobs/<job_id>
+
+# 3. 完成后下载结果
+curl -O -J http://localhost:3000/api/jobs/<job_id>/download/video
 ```
 
 ## 📖 API 密钥获取指南
@@ -169,10 +179,11 @@ curl http://localhost:3000/health
 
 ## 📁 输出文件
 
-处理完成后，文件将保存在 `jobs/{job_id}/` 目录下：
+每个任务的文件保存在 `jobs/{job_id}/` 目录下：
 
 ```
-jobs/1234567890/
+jobs/1779002087120-s6p8if/
+├── job.json               # 任务状态与元数据
 ├── input.mp4              # 原始视频
 ├── audio_16k.wav          # 提取的音频
 ├── tts_seg_1.wav          # TTS 音频片段
@@ -244,10 +255,11 @@ npm install ffmpeg-static --force
 
 ## 📊 性能优化建议
 
-1. **使用更快的模型**：翻译使用 `gpt-3.5-turbo` 而非 `gpt-4`
-2. **增加并发**：修改代码支持 TTS 并行生成
-3. **使用 COS 存储**：将文件上传到腾讯云 COS，减少服务器存储压力
-4. **添加缓存**：对相同内容的翻译结果进行缓存
+1. **使用更快的模型**：翻译使用 `gpt-3.5-turbo` / `qwen-turbo` 等更快的模型
+2. **调整并发**：TTS 并行合成已内置，可通过 `config.minimax.concurrency` 调整并发数
+3. **调整翻译批大小**：通过 `config.llm.batchSize` 控制每批翻译合并的片段数
+4. **使用 COS 存储**：将文件上传到腾讯云 COS，减少服务器存储压力
+5. **添加缓存**：对相同内容的翻译结果进行缓存
 
 ## 📞 技术支持
 

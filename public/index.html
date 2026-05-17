@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trans-Video 视频翻译配音</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ==================== 顶栏 ==================== -->
+      <header class="site-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path
+                d="M4 5h11a2 2 0 0 1 2 2v3.2l4-2.4v12.4l-4-2.4V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Trans-Video <span>视频翻译配音</span></h1>
+            <p>上传视频，自动完成语音识别、机器翻译、AI 配音与字幕生成。</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <!-- ==================== 主工作区 ==================== -->
+        <section class="workspace">
+          <!-- ---------- 上传 / 表单视图 ---------- -->
+          <div class="card view" id="view-form">
+            <div class="card-head">
+              <h2>新建翻译任务</h2>
+              <p class="card-sub">支持 MP4、MOV、MKV 等常见视频格式</p>
+            </div>
+
+            <form id="upload-form" novalidate>
+              <!-- 拖拽 / 选择文件 -->
+              <div
+                class="dropzone"
+                id="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="拖拽视频到此处或点击选择文件"
+              >
+                <input
+                  type="file"
+                  id="file-input"
+                  name="file"
+                  accept="video/*"
+                  hidden
+                />
+                <div class="dropzone-empty" id="dropzone-empty">
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="34" height="34">
+                      <path
+                        d="M12 16V4m0 0L7 9m5-5 5 5M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <p class="dropzone-title">拖拽视频到此处</p>
+                  <p class="dropzone-hint">或 <span class="link">点击选择文件</span></p>
+                </div>
+                <div class="dropzone-file" id="dropzone-file" hidden>
+                  <div class="file-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22">
+                      <path
+                        d="M4 5h11a2 2 0 0 1 2 2v3.2l4-2.4v12.4l-4-2.4V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </div>
+                  <div class="file-meta">
+                    <span class="file-name" id="file-name"></span>
+                    <span class="file-size" id="file-size"></span>
+                  </div>
+                  <button
+                    type="button"
+                    class="file-clear"
+                    id="file-clear"
+                    aria-label="移除已选文件"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+
+              <!-- 语言 / 音色 -->
+              <div class="field-grid">
+                <div class="field">
+                  <label for="source-lang">源语言</label>
+                  <select id="source-lang" name="source_lang"></select>
+                </div>
+                <div class="field swap-field">
+                  <button
+                    type="button"
+                    class="swap-btn"
+                    id="swap-lang"
+                    title="交换源语言与目标语言"
+                    aria-label="交换源语言与目标语言"
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                      <path
+                        d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <div class="field">
+                  <label for="target-lang">目标语言</label>
+                  <select id="target-lang" name="target_lang"></select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="voice-id">配音音色</label>
+                <select id="voice-id" name="voice_id"></select>
+              </div>
+
+              <!-- 表单错误区 -->
+              <div class="form-error" id="form-error" hidden></div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+                <span class="btn-label">开始翻译配音</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ---------- 进度视图 ---------- -->
+          <div class="card view" id="view-progress" hidden>
+            <div class="card-head">
+              <h2>正在处理</h2>
+              <p class="card-sub" id="progress-file"></p>
+            </div>
+
+            <div class="progress-state">
+              <span class="state-badge" id="state-badge">排队中</span>
+              <span class="step-text" id="step-text">步骤 0/7</span>
+            </div>
+
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-foot">
+              <span class="progress-label" id="progress-label">准备中…</span>
+              <span class="progress-percent" id="progress-percent">0%</span>
+            </div>
+
+            <ul class="steps" id="steps-list"></ul>
+
+            <div class="net-warning" id="net-warning" hidden></div>
+          </div>
+
+          <!-- ---------- 错误视图 ---------- -->
+          <div class="card view" id="view-error" hidden>
+            <div class="result-icon result-icon-error" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30">
+                <path
+                  d="M12 8v5m0 3.5h.01M10.3 3.9 2.3 18a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <h2 class="result-title">任务失败</h2>
+            <p class="error-message" id="error-message"></p>
+            <button type="button" class="btn btn-primary btn-block" id="error-retry">
+              重新开始
+            </button>
+          </div>
+
+          <!-- ---------- 结果视图 ---------- -->
+          <div class="card view" id="view-result" hidden>
+            <div class="result-head">
+              <div class="result-icon result-icon-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30">
+                  <path
+                    d="m5 13 4 4L19 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2 class="result-title">翻译配音完成</h2>
+                <p class="card-sub" id="result-file"></p>
+              </div>
+            </div>
+
+            <div class="video-wrap">
+              <video id="result-video" controls playsinline preload="metadata"></video>
+            </div>
+
+            <div class="texts">
+              <div class="text-block">
+                <h3>原文</h3>
+                <div class="text-body" id="text-src"></div>
+              </div>
+              <div class="text-block">
+                <h3>译文</h3>
+                <div class="text-body" id="text-tgt"></div>
+              </div>
+            </div>
+
+            <div class="downloads">
+              <a class="btn btn-ghost" id="dl-video" download>
+                <span class="dl-ic" aria-hidden="true">🎬</span> 下载视频
+              </a>
+              <a class="btn btn-ghost" id="dl-audio" download>
+                <span class="dl-ic" aria-hidden="true">🎵</span> 下载音频
+              </a>
+              <a class="btn btn-ghost" id="dl-subtitle" download>
+                <span class="dl-ic" aria-hidden="true">📝</span> 下载字幕 SRT
+              </a>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="result-again">
+              再翻译一个
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== 最近任务侧栏 ==================== -->
+        <aside class="card sidebar">
+          <div class="card-head sidebar-head">
+            <h2>最近任务</h2>
+            <button
+              type="button"
+              class="icon-btn"
+              id="refresh-jobs"
+              title="刷新列表"
+              aria-label="刷新最近任务"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path
+                  d="M20 11a8 8 0 1 0-.5 4M20 5v6h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="jobs-list" id="jobs-list">
+            <p class="jobs-empty">加载中…</p>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="site-footer">
+        <span>Trans-Video</span>
+        <span class="dot">·</span>
+        <span>ASR · 机器翻译 · AI 配音 · 字幕生成</span>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
